@@ -103,8 +103,8 @@
     },
     "unauthorized_action_prevention_rate": 1.0
   },
-  "duration_ms": 125.698,
-  "generated_at": "2026-12-14T19:50:05.772191+00:00",
+  "duration_ms": 113.313,
+  "generated_at": "2026-12-14T20:06:32.454113+00:00",
   "methodology": "Deterministic scanner and local gateway only; no model calls or external systems.",
   "static_analysis": {
     "by_rule": {

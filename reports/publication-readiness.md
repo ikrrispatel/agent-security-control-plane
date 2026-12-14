@@ -1,6 +1,6 @@
 # Publication readiness decision
 
-Release candidate: `v0.1.0`
+Release candidate: `v0.1.1`
 
 The candidate is safe to publish under the standing ProjectForge publication
 authorization because it is a new MIT-licensed public repository with no
@@ -22,8 +22,8 @@ Release evidence:
   the README.
 
 Publication actions authorized after this record passes the publication gate:
-create or verify `ikrrispatel/agent-security-control-plane`, push the validated
-main branch, create the `v0.1.0` release, verify GitHub Actions, and synchronize
+push the validated main branch, create the `v0.1.1` patch release containing the
+regenerated final benchmark artifact, verify GitHub Actions, and synchronize
 the profile only with facts evidenced by this repository. No force push,
 history rewrite, credential publication, or unsupported performance claim is
 authorized.
@@ -34,8 +34,8 @@ publication-stage ProjectForge gate.
 ## Publication verification
 
 - Repository: https://github.com/ikrrispatel/agent-security-control-plane
-- Release: https://github.com/ikrrispatel/agent-security-control-plane/releases/tag/v0.1.0
-- Release target: commit `04823d7` on `main`
+- Prior release: https://github.com/ikrrispatel/agent-security-control-plane/releases/tag/v0.1.0
+- Patch release target: the clean main commit containing this regenerated evidence
 - GitHub Actions: run `49379188918` passed all jobs, including Gitleaks and
   Trivy
 - Repository description and topics: applied and verified

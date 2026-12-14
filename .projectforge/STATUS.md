@@ -56,9 +56,9 @@ Updated: 2026-12-14
   public fixture-holdout counts: 11 true positives, 0 false positives, 0 false
   negatives; category metrics are separated in `reports/evaluation.json`.
 - `uv run --locked python benchmarks/run_benchmarks.py` — five-repetition
-  100-file scan mean 5,327.76 files/s, authorization p50/p95/p99
-  0.0113/0.0129/0.0161 ms, concurrent enforcement 107.28 requests/s, audit
-  writes 10,957.45 events/s, and peak tracemalloc 2,789.78 KiB on Python
+  100-file scan mean 5,311.81 files/s, authorization p50/p95/p99
+  0.0112/0.0120/0.0142 ms, concurrent enforcement 110.78 requests/s, audit
+  writes 10,732.34 events/s, and peak tracemalloc 2,879.82 KiB on Python
   3.15.3 arm64 macOS; see the generated report for workload sizes and
   limitations.
 - `semgrep scan --config semgrep.yml --metrics off .` — 0 findings.
@@ -75,7 +75,8 @@ Updated: 2026-12-14
 
 M13 release preparation is complete. The publication-stage quality manifest and
 approval record are ready for the exact clean tree. The remaining external
-actions are complete: the repository is public, `v0.1.0` is released, remote
+actions are complete: the repository is public, `v0.1.0` is released and the
+`v0.1.1` evidence patch release is being prepared, remote
 Actions passed, repository metadata is verified, and the profile README is
 synchronized. The six pin recommendations remain documented because GitHub
 provides no supported pin-management API. Keep the public fixture holdout and
