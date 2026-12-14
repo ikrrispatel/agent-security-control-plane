@@ -1,0 +1,32 @@
+# Publication readiness decision
+
+Release candidate: `v0.1.0`
+
+The candidate is safe to publish under the standing ProjectForge publication
+authorization because it is a new MIT-licensed public repository with no
+credentials, no copied reference source, no unresolved critical/high finding
+in the documented local boundary, and a passing portfolio quality gate.
+
+Release evidence:
+
+- 36 tests pass with locked dependencies;
+- evaluation and benchmark artifacts are regenerated and explicitly scoped to
+  public synthetic fixtures and local host measurements;
+- Semgrep reports 0 findings, Gitleaks reports no leaks, and Trivy reports 0
+  vulnerabilities, secrets, or misconfigurations;
+- the CI workflow uses `contents: read` and runs locked tests, evaluation,
+  benchmarks, and security checks;
+- the independent review and all remediations are recorded in
+  `reports/independent-review.md`;
+- residual risks are documented in `docs/THREAT_MODEL.md`, `SECURITY.md`, and
+  the README.
+
+Publication actions authorized after this record passes the publication gate:
+create or verify `ikrrispatel/agent-security-control-plane`, push the validated
+main branch, create the `v0.1.0` release, verify GitHub Actions, and synchronize
+the profile only with facts evidenced by this repository. No force push,
+history rewrite, credential publication, or unsupported performance claim is
+authorized.
+
+This record is the approval for the exact clean release tree checked by the
+publication-stage ProjectForge gate.

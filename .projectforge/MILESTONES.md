@@ -18,7 +18,7 @@ recorded instead of being split into artificial commits.
 | M10 | Performance benchmark and optimization | yes | `reports/benchmarks.json` | complete | `cdf5add, 657b41c` |
 | M11 | CLI, documentation, CI, security and dependency gates | yes | README, docs, workflow, scan reports | complete | `120fa82` |
 | M12 | Independent review and remediation | yes | `reports/independent-review.md` | complete | `657b41c, 120fa82` |
-| M13 | Release preparation and profile synchronization | yes | quality manifest, release/profile artifacts | planned | — |
+| M13 | Release preparation and profile synchronization | yes | quality manifest, release/profile artifacts | complete | `442e67b` |
 | UI design system / browser interface | no | A dashboard would duplicate existing demo surfaces; the API/CLI are the primary security interfaces. | not applicable | — |
 | External MCP server deployment | no | The repository tests a local MCP-compatible boundary; external provider deployment is outside the safe local scope. | not applicable | — |
 

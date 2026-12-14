@@ -71,12 +71,14 @@ Updated: 2026-12-14
   current. Documentation semantic extraction remains unavailable without the
   optional LLM key and is not used as release evidence.
 
-## Open
+## Release handoff
 
-- Complete M13 release preparation, publication, Actions verification, profile
-  synchronization, and contribution reporting.
-- Keep the public fixture holdout and deployment identity-provider limitations
-  explicit in any release or profile language.
+M13 release preparation is complete. The publication-stage quality manifest and
+approval record are ready for the exact clean tree. The remaining external
+actions are routine publication, remote Actions verification, profile
+synchronization, and contribution reporting. Keep the public fixture holdout
+and deployment identity-provider limitations explicit in any release or profile
+language.
 
 Next action: run the publication-stage quality gate, then publish and verify the
 GitHub release and profile evidence.

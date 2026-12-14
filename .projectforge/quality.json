@@ -1,5 +1,5 @@
 {
-  "stage": "portfolio",
+  "stage": "publication",
   "domain": "cybersecurity",
   "complexity": "flagship",
   "acceptance_criteria": [
@@ -52,5 +52,9 @@
     "ci": {"status": "pass", "evidence": [".github/workflows/ci.yml", "reports/ci.md"]},
     "domain_validation": {"status": "pass", "evidence": ["reports/domain-validation.md", "reports/evaluation.json"]}
   },
-  "critical_findings": []
+  "critical_findings": [],
+  "publication_approval": {
+    "status": "approved",
+    "record": "reports/publication-readiness.md"
+  }
 }
