@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agent-security-control-plane"
+version = "0.1.0"
+description = "Deterministic security analysis and authorization control plane for agent tool calls"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+authors = [{ name = "Krish Patel" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0,<9", "ruff>=0.7,<1"]
+
+[project.scripts]
+ascp = "controlplane.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/controlplane"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests", "benchmarks", "evaluations"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B017"]
+
