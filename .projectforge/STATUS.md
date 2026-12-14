@@ -1,6 +1,6 @@
 # Project status
 
-Phase: core implementation — graph and policy complete
+Phase: core implementation — enforcement boundary complete
 Updated: 2026-12-14
 
 ## Completed
@@ -21,6 +21,11 @@ Updated: 2026-12-14
 - Implemented versioned default-deny policy evaluation with deterministic
   precedence, scoped capabilities, approval states, expiry, revocation, and
   use limits.
+- Implemented WAL-backed SQLite state, transactional nonce replay protection,
+  sequence/hash-chain verification, and concurrent audit writes.
+- Implemented the pre-execution boundary with provider allowlisting, rate
+  limiting, bounded output, capability consumption, timeout containment, and
+  explicit provenance for untrusted tool results.
 
 ## Validation
 
@@ -36,7 +41,7 @@ Updated: 2026-12-14
 
 ## Open
 
-- Implement milestones M6–M13.
+- Implement milestones M8–M13.
 - Run focused validation after each meaningful change and update this ledger.
 - Run final quality, security, benchmark, review, release, and publication
   checks before any GitHub mutation.

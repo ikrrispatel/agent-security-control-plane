@@ -11,9 +11,9 @@ recorded instead of being split into artificial commits.
 | M3 | Deterministic static-analysis rule engine | yes | safe/unsafe fixtures, structured findings, malformed-config test | complete | `pending` |
 | M4 | Permission/capability graph algorithms | yes | graph tests and complexity notes | complete | `pending` |
 | M5 | Authorization engine and capability lifecycle | yes | conflict, expiry, approval, property tests | complete | `pending` |
-| M6 | Durable store and tamper-evident audit chain | yes | restart, concurrency, tamper tests | in progress | — |
-| M7 | Runtime enforcement boundary and local provider | yes | integration and replay/timeout/rate tests | planned | — |
-| M8 | MCP adapter and HTTP API | yes | contract and subprocess tests | planned | — |
+| M6 | Durable store and tamper-evident audit chain | yes | restart, concurrency, tamper tests | complete | `pending` |
+| M7 | Runtime enforcement boundary and local provider | yes | integration and replay/timeout/rate tests | complete | `pending` |
+| M8 | MCP adapter and HTTP API | yes | contract and subprocess tests | in progress | — |
 | M9 | Adversarial evaluation and held-out validation | yes | `reports/evaluation.json` | planned | — |
 | M10 | Performance benchmark and optimization | yes | `reports/benchmarks.json` | planned | — |
 | M11 | CLI, documentation, CI, security and dependency gates | yes | README, docs, workflow, scan reports | planned | — |
