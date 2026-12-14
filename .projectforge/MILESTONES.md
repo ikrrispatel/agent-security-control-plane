@@ -15,8 +15,8 @@ recorded instead of being split into artificial commits.
 | M7 | Runtime enforcement boundary and local provider | yes | integration and replay/timeout/rate tests | complete | `pending` |
 | M8 | MCP adapter and HTTP API | yes | contract, HTTP, CLI, and JSON-RPC tests | complete | `pending` |
 | M9 | Adversarial evaluation and held-out validation | yes | `reports/evaluation.json` | complete | `pending` |
-| M10 | Performance benchmark and optimization | yes | `reports/benchmarks.json` | in progress | — |
-| M11 | CLI, documentation, CI, security and dependency gates | yes | README, docs, workflow, scan reports | planned | — |
+| M10 | Performance benchmark and optimization | yes | `reports/benchmarks.json` | complete | `pending` |
+| M11 | CLI, documentation, CI, security and dependency gates | yes | README, docs, workflow, scan reports | in progress | — |
 | M12 | Independent review and remediation | yes | `reports/independent-review.md` | planned | — |
 | M13 | Release preparation and profile synchronization | yes | quality manifest, release/profile artifacts | planned | — |
 | UI design system / browser interface | no | A dashboard would duplicate existing demo surfaces; the API/CLI are the primary security interfaces. | not applicable | — |

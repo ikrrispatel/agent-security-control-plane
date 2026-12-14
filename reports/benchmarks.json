@@ -1,0 +1,55 @@
+{
+  "duration_ms": 254.187,
+  "environment": {
+    "cpu_count": 12,
+    "machine": "arm64",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "python": "3.15.3"
+  },
+  "generated_at": "2026-12-14T19:27:25.529950+00:00",
+  "memory": {
+    "peak_tracemalloc_bytes": 1945411,
+    "peak_tracemalloc_kib": 1899.82
+  },
+  "methodology": {
+    "note": "Single-process local measurements; no external MCP server, network, or production storage.",
+    "synthetic": true
+  },
+  "workloads": {
+    "audit_writes": {
+      "elapsed_ms": 44.929,
+      "events": 500,
+      "events_per_second": 11128.77,
+      "verification": {
+        "errors": [],
+        "event_count": 500,
+        "valid": true
+      }
+    },
+    "authorization": {
+      "p50_ms": 0.0105,
+      "p95_ms": 0.0119,
+      "p99_ms": 0.0143,
+      "requests": 2000,
+      "throughput_per_second": 90410.12
+    },
+    "concurrent_enforcement": {
+      "elapsed_ms": 89.57,
+      "executed": 200,
+      "requests": 200,
+      "throughput_per_second": 2232.88
+    },
+    "configuration_scanning": {
+      "elapsed_ms": 20.817,
+      "files": 100,
+      "files_per_second": 4803.74,
+      "findings": 0
+    },
+    "permission_graph": {
+      "edges": 100,
+      "elapsed_ms": 0.455,
+      "findings": 0,
+      "nodes": 150
+    }
+  }
+}

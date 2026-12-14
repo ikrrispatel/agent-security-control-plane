@@ -1,6 +1,6 @@
 # Project status
 
-Phase: performance and release evidence
+Phase: documentation and quality gates
 Updated: 2026-12-14
 
 ## Completed
@@ -46,10 +46,15 @@ Updated: 2026-12-14
   held-out static counts: 11 true positives, 0 false positives, 0 false
   negatives; adversarial unauthorized-action prevention 1.0, false-allow 0.0,
   false-deny 0.0, legitimate completion 1.0.
+- `PYTHONPATH=src python3 benchmarks/run_benchmarks.py` — 100-file scan at
+  4,803.74 files/s, authorization p50/p95/p99 0.0105/0.0119/0.0143 ms,
+  concurrent enforcement 2,232.88 requests/s, audit writes 11,128.77 events/s,
+  and peak tracemalloc 1,899.82 KiB on Python 3.15.3 arm64 macOS; see the
+  generated report for workload sizes and limitations.
 
 ## Open
 
-- Implement milestones M10–M13.
+- Implement milestones M11–M13.
 - Run focused validation after each meaningful change and update this ledger.
 - Run final quality, security, benchmark, review, release, and publication
   checks before any GitHub mutation.
