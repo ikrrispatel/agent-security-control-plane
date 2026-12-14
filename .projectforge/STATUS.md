@@ -75,8 +75,8 @@ Updated: 2026-12-14
 
 M13 release preparation is complete. The publication-stage quality manifest and
 approval record are ready for the exact clean tree. The remaining external
-actions are complete: the repository is public, `v0.1.0` is released and the
-`v0.1.1` evidence patch release is being prepared, remote
+actions are complete: the repository is public, `v0.1.0` and the final
+evidence-aligned `v0.1.1` patch release are published, remote
 Actions passed, repository metadata is verified, and the profile README is
 synchronized. The six pin recommendations remain documented because GitHub
 provides no supported pin-management API. Keep the public fixture holdout and

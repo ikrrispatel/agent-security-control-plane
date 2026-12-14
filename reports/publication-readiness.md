@@ -35,9 +35,10 @@ publication-stage ProjectForge gate.
 
 - Repository: https://github.com/ikrrispatel/agent-security-control-plane
 - Prior release: https://github.com/ikrrispatel/agent-security-control-plane/releases/tag/v0.1.0
-- Patch release target: the clean main commit containing this regenerated evidence
-- GitHub Actions: run `49379188918` passed all jobs, including Gitleaks and
-  Trivy
+- Patch release: https://github.com/ikrrispatel/agent-security-control-plane/releases/tag/v0.1.1
+- Patch release target: commit `5df1fe5` containing this regenerated evidence
+- GitHub Actions: runs `49379188918` and `49380865240` passed all jobs,
+  including Gitleaks and Trivy
 - Repository description and topics: applied and verified
 - Profile README: applied in `ikrrispatel/ikrrispatel` commit
   `e883903e79263f7e1418c9318a2e3d8d81a58faa`
