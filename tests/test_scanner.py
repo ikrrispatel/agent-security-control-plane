@@ -16,7 +16,7 @@ def test_safe_fixture_has_no_findings() -> None:
 def test_unsafe_fixture_reports_structured_rules_and_locations() -> None:
     report = scan_path(ROOT / "unsafe")
     rule_ids = {finding.rule_id for finding in report.findings}
-    assert {"ASCP-001", "ASCP-002", "ASCP-003", "ASCP-005", "ASCP-006"} <= rule_ids
+    assert {"ASCP-001", "ASCP-002", "ASCP-003", "ASCP-004", "ASCP-005", "ASCP-006"} <= rule_ids
     assert all(finding.location and finding.location.line >= 1 for finding in report.findings)
     assert all(finding.remediation and 0 <= finding.confidence <= 1 for finding in report.findings)
 

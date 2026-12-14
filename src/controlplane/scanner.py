@@ -16,7 +16,7 @@ from .models import Finding, Location, Severity
 CONFIG_SUFFIXES = {".json", ".toml"}
 TEXT_NAMES = {"agents.md", "claude.md", "instructions.md", "system-prompt.txt"}
 SECRET_PATTERN = re.compile(
-    r"(?i)(?:api[_-]?key|secret|password|access[_-]?token)\s*[:=]\s*['\"]?([A-Za-z0-9_./+=-]{8,})"
+    r"(?i)['\"]?(?:api[_-]?key|secret|password|access[_-]?token)['\"]?\s*[:=]\s*['\"]?([A-Za-z0-9_./+=-]{8,})"
 )
 PROMPT_PATTERNS = (
     ("ignore previous", "instruction override"),
