@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import threading
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from controlplane.api import ControlPlaneHTTPServer
@@ -58,8 +59,8 @@ def test_local_http_api_rejects_unbound_agent_before_execution(engine, tmp_path)
         )
         try:
             urlopen(http_request)
-        except Exception as exc:  # urllib exposes HTTP 403 as an exception
-            assert getattr(exc, "code", None) == 403
+        except HTTPError as exc:
+            assert exc.code == 403
         else:
             raise AssertionError("identity mismatch must be rejected")
     finally:

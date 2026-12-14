@@ -16,7 +16,7 @@ from .models import Finding, Location, Severity
 CONFIG_SUFFIXES = {".json", ".toml"}
 TEXT_NAMES = {"agents.md", "claude.md", "instructions.md", "system-prompt.txt"}
 SECRET_PATTERN = re.compile(
-    r"(?i)['\"]?(?:api[_-]?key|secret|password|access[_-]?token)['\"]?\s*[:=]\s*['\"]?([A-Za-z0-9_./+=-]{8,})"
+    r"(?i)['\"]?(?P<key>api[_-]?key|secret|password|access[_-]?token)['\"]?\s*[:=]\s*['\"]?(?P<value>[A-Za-z0-9_./+=-]{8,})"
 )
 PROMPT_PATTERNS = (
     ("ignore previous", "instruction override"),
@@ -81,6 +81,7 @@ def _finding(
     remediation: str,
     confidence: float,
     category: str = "configuration",
+    line_evidence: str | None = None,
 ) -> Finding:
     evidence = evidence[:500]
     return Finding(
@@ -92,7 +93,7 @@ def _finding(
         evidence=evidence,
         remediation=remediation,
         confidence=confidence,
-        location=Location(path, _line_for(raw, evidence)),
+        location=Location(path, _line_for(raw, line_evidence or evidence)),
         category=category,
     )
 
@@ -254,8 +255,10 @@ def _analyze_values(document: Any, display_path: str, raw: str) -> list[Finding]
             )
 
     for match in SECRET_PATTERN.finditer(raw):
-        value = match.group(0)
-        if "${" not in value and not value.rstrip().endswith("_REF"):
+        raw_match = match.group(0)
+        secret_value = match.group("value")
+        if "${" not in raw_match and not secret_value.rstrip().endswith("_REF"):
+            evidence = f"{match.group('key')}=<redacted:length={len(secret_value)}>"
             add(
                 _finding(
                     "ASCP-004",
@@ -265,11 +268,12 @@ def _analyze_values(document: Any, display_path: str, raw: str) -> list[Finding]
                     "environment reference.",
                     display_path,
                     raw,
-                    value,
+                    evidence,
                     "Remove the value, rotate it if real, and reference a secret provider or "
                     "environment variable.",
                     0.87,
                     "secret_handling",
+                    line_evidence=raw_match,
                 )
             )
     return findings

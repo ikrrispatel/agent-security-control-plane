@@ -41,11 +41,11 @@ an agent or tool that bypasses its gateway.
 | Expired/revoked capability | time and revocation check at decision time; use limits | capability tests |
 | Replay of an authorized request | server-side nonce uniqueness recorded before execution | enforcement tests |
 | Tool flooding | per-agent sliding-window limiter | enforcement tests |
-| Slow/hung provider | bounded executor timeout | enforcement tests |
+| Slow/hung provider | killable child-process timeout and bounded result | enforcement tests |
 | Malformed MCP/HTTP request | JSON-RPC and dataclass validation; error responses without execution | adapter tests |
 | Untrusted tool response | response is bounded/serialized and never reinterpreted as policy | enforcement integration test |
 | Audit modification/deletion | previous-hash chain and sequence verification | audit tamper tests |
-| Concurrent revocation/execution race | lock + transactional capability consumption; fail closed on invalid state | concurrency tests |
+| Concurrent revocation/execution race | persisted capability read plus atomic consumption; revocation is checked immediately before the execution lease | persistence tests |
 
 ## Residual risk and non-goals
 
@@ -58,6 +58,8 @@ an agent or tool that bypasses its gateway.
 - Static rules are conservative heuristics, not complete semantic analysis.
 - The local provider is a bounded demonstration tool, not a sandbox for
   arbitrary commands.
+- Provider isolation requires a picklable provider and does not replace OS,
+  container, or network isolation for a production tool.
 - Human approval is represented as an explicit decision state; this release
   does not provide an identity provider or a human workflow UI.
 - The adapters do not implement an identity provider. A production multi-agent

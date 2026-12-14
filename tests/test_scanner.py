@@ -26,3 +26,11 @@ def test_malformed_configuration_fails_closed(tmp_path: Path) -> None:
     report = scan_path(tmp_path)
     assert report.findings[0].rule_id == "ASCP-000"
     assert report.findings[0].severity.value == "high"
+
+
+def test_secret_evidence_is_redacted() -> None:
+    report = scan_path(ROOT / "unsafe" / "mcp.json")
+    findings = [finding for finding in report.findings if finding.rule_id == "ASCP-004"]
+    assert len(findings) == 1
+    assert "example_placeholder_1234" not in findings[0].evidence
+    assert "redacted:length=24" in findings[0].evidence

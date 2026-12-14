@@ -38,10 +38,12 @@ the boundary is intentionally outside the trust model.
 1. No matching rule means deny.
 2. A policy cannot use an allow-by-default setting.
 3. A deny or approval decision never invokes a provider.
-4. An allow decision needs a matching, unexpired, non-revoked capability when
-   the selected rule requires one.
+4. An allow decision needs a matching, unexpired, non-revoked, currently-issued
+   capability when the selected rule requires one; capability approval state is
+   also enforced.
 5. A request nonce is consumed before authorization and cannot be replayed for
-   the same agent.
+   the same agent; nonce and capability-use mutations are persisted with audit
+   events in one SQLite transaction.
 6. Provider output is bounded, labeled untrusted, and never re-entered into
    policy evaluation.
 
@@ -51,8 +53,8 @@ SQLite is opened with WAL, `synchronous=FULL`, and a busy timeout. Mutations
 use `BEGIN IMMEDIATE` under a process lock, which serializes local hash-chain
 updates and capability writes. On restart, policy and capability records are
 read from the database; audit verification checks contiguous sequence numbers,
-previous hashes, and recomputed event hashes. This is durable single-node
-recovery, not replicated consensus or tamper-proof storage.
+previous hashes, recomputed event hashes, and malformed payloads. This is
+durable single-node recovery, not replicated consensus or tamper-proof storage.
 
 ## Adapters
 
@@ -63,4 +65,6 @@ recovery, not replicated consensus or tamper-proof storage.
   gateway rejects requests whose agent ID differs from its bound identity.
 - Provider: the demo provider exposes only `echo`, bounded workspace file
   reads, and bounded directory listing; arbitrary shell execution is absent.
+  Providers run in killable child processes and must be serializable by the
+  selected multiprocessing context.
 

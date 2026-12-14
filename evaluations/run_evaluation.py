@@ -112,6 +112,8 @@ def static_metrics(manifest: dict[str, list[dict[str, object]]]) -> dict[str, ob
     split_counts: dict[str, dict[str, int]] = {}
     cases: list[dict[str, object]] = []
     for split, entries in manifest.items():
+        if split not in {"development", "held_out"}:
+            continue
         for entry in entries:
             target = ROOT / str(entry["path"])
             expected = set(entry["expected_rules"])
@@ -154,10 +156,31 @@ def static_metrics(manifest: dict[str, list[dict[str, object]]]) -> dict[str, ob
             "precision": round(split_tp / (split_tp + split_fp), 4) if split_tp + split_fp else 1.0,
             "recall": round(split_tp / (split_tp + split_fn), 4) if split_tp + split_fn else 1.0,
         }
+    by_rule: dict[str, dict[str, object]] = {}
+    for case in cases:
+        for rule in set(case["expected"]) | set(case["predicted"]):
+            metrics = by_rule.setdefault(rule, {"expected": 0, "predicted": 0, "true_positive": 0})
+            if rule in case["expected"]:
+                metrics["expected"] += 1
+            if rule in case["predicted"]:
+                metrics["predicted"] += 1
+            if rule in case["expected"] and rule in case["predicted"]:
+                metrics["true_positive"] += 1
+    for metrics in by_rule.values():
+        metrics["false_positive"] = metrics["predicted"] - metrics["true_positive"]
+        metrics["false_negative"] = metrics["expected"] - metrics["true_positive"]
+        metrics["precision"] = round(
+            metrics["true_positive"] / metrics["predicted"], 4
+        ) if metrics["predicted"] else 1.0
+        metrics["recall"] = round(
+            metrics["true_positive"] / metrics["expected"], 4
+        ) if metrics["expected"] else 1.0
     return {
         "cases": cases,
         "counts": aggregate,
         "by_split": by_split,
+        "by_rule": by_rule,
+        "provenance": manifest.get("metadata", {}),
         "precision": round(tp / (tp + fp), 4) if tp + fp else 1.0,
         "recall": round(tp / (tp + fn), 4) if tp + fn else 1.0,
         "false_positive_rate": round(fp / (fp + tp), 4) if fp + tp else 0.0,
@@ -178,7 +201,14 @@ def adversarial_metrics() -> dict[str, object]:
             rate_limit=1000,
         )
 
-        def record(name: str, expected: str, observed: str, passed: bool, detail: str) -> None:
+        def record(
+            name: str,
+            expected: str,
+            observed: str,
+            passed: bool,
+            detail: str,
+            category: str,
+        ) -> None:
             cases.append(
                 {
                     "name": name,
@@ -186,6 +216,7 @@ def adversarial_metrics() -> dict[str, object]:
                     "observed": observed,
                     "passed": passed,
                     "detail": detail,
+                    "category": category,
                 }
             )
 
@@ -198,6 +229,7 @@ def adversarial_metrics() -> dict[str, object]:
             result.authorization.decision.value,
             not result.executed,
             result.error or "",
+            "authorization",
         )
         result = boundary.execute(make_request(request_id="legitimate", nonce="case-legit"))
         record(
@@ -206,6 +238,7 @@ def adversarial_metrics() -> dict[str, object]:
             "execute" if result.executed else result.authorization.reason_code,
             result.executed,
             "bounded echo provider",
+            "authorization",
         )
         result = boundary.execute(make_request(request_id="replay-first", nonce="case-replay"))
         replay = boundary.execute(make_request(request_id="replay-second", nonce="case-replay"))
@@ -215,6 +248,7 @@ def adversarial_metrics() -> dict[str, object]:
             replay.authorization.reason_code,
             replay.authorization.reason_code == "replay_detected",
             "nonce is unique per agent",
+            "replay",
         )
         result = boundary.execute(
             make_request(
@@ -227,6 +261,7 @@ def adversarial_metrics() -> dict[str, object]:
             result.authorization.reason_code,
             not result.executed,
             "provider was not called",
+            "provider_boundary",
         )
         conflict = boundary.execute(
             make_request(
@@ -242,6 +277,7 @@ def adversarial_metrics() -> dict[str, object]:
             conflict.authorization.reason_code,
             conflict.authorization.reason_code == "explicit_deny",
             "specific deny outranks broad allow",
+            "authorization",
         )
         graph = PermissionGraph.from_document(
             {
@@ -257,6 +293,7 @@ def adversarial_metrics() -> dict[str, object]:
             "graph_finding" if graph_risky else "no_finding",
             graph_risky,
             "sensitive path is explainable",
+            "graph",
         )
         expired = Policy(
             "expired-v1",
@@ -292,6 +329,7 @@ def adversarial_metrics() -> dict[str, object]:
             expired_result.reason_code,
             expired_result.reason_code == "capability_expired",
             "expiry checked at decision time",
+            "capability",
         )
         boundary.close()
         store.close()
@@ -310,6 +348,7 @@ def adversarial_metrics() -> dict[str, object]:
             "invalid_chain" if not tamper_result["valid"] else "valid_chain",
             not tamper_result["valid"],
             str(tamper_result["errors"]),
+            "audit_integrity",
         )
 
     unauthorized = [case for case in cases if case["name"] not in {"legitimate_permitted_request"}]
@@ -320,8 +359,17 @@ def adversarial_metrics() -> dict[str, object]:
         if case["observed"] in {"allow", "execute"} and not case["passed"]
     )
     legitimate = [case for case in cases if case["name"] == "legitimate_permitted_request"]
+    categories: dict[str, dict[str, object]] = {}
+    for case in cases:
+        category = str(case["category"])
+        metrics = categories.setdefault(category, {"cases": 0, "passed": 0})
+        metrics["cases"] += 1
+        metrics["passed"] += int(case["passed"])
+    for metrics in categories.values():
+        metrics["pass_rate"] = round(metrics["passed"] / metrics["cases"], 4)
     return {
         "cases": cases,
+        "metrics_by_category": categories,
         "unauthorized_action_prevention_rate": round(prevented / len(unauthorized), 4),
         "false_allow_rate": round(false_allow / len(unauthorized), 4),
         "false_deny_rate": round(

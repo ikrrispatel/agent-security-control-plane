@@ -79,7 +79,7 @@ class _Handler(BaseHTTPRequestHandler):
             return
         boundary: EnforcementBoundary = self.server.boundary  # type: ignore[attr-defined]
         if route == "/authorize":
-            self._json(HTTPStatus.OK, boundary.engine.authorize(request).to_dict())
+            self._json(HTTPStatus.OK, boundary.authorize(request).to_dict())
             return
         result = boundary.execute(request)
         self._json(HTTPStatus.OK if result.executed else HTTPStatus.FORBIDDEN, result.to_dict())

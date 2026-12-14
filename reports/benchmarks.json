@@ -1,25 +1,36 @@
 {
-  "duration_ms": 254.187,
+  "dispersion": {
+    "authorization": {
+      "samples": 2000,
+      "stdev_ms": 0.0054
+    },
+    "configuration_scanning": {
+      "mean_ms": 18.77,
+      "samples": 5,
+      "stdev_ms": 0.044
+    }
+  },
+  "duration_ms": 2122.919,
   "environment": {
     "cpu_count": 12,
     "machine": "arm64",
     "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
     "python": "3.15.3"
   },
-  "generated_at": "2026-12-14T19:27:25.529950+00:00",
+  "generated_at": "2026-12-14T19:50:08.078802+00:00",
   "memory": {
-    "peak_tracemalloc_bytes": 1945411,
-    "peak_tracemalloc_kib": 1899.82
+    "peak_tracemalloc_bytes": 2856732,
+    "peak_tracemalloc_kib": 2789.78
   },
   "methodology": {
-    "note": "Single-process local measurements; no external MCP server, network, or production storage.",
+    "note": "Single-process local measurements; no external MCP server, network, or production storage. Scan timings use five repetitions; authorization uses 2,000 requests; enforcement uses 200 requests.",
     "synthetic": true
   },
   "workloads": {
     "audit_writes": {
-      "elapsed_ms": 44.929,
+      "elapsed_ms": 45.631,
       "events": 500,
-      "events_per_second": 11128.77,
+      "events_per_second": 10957.45,
       "verification": {
         "errors": [],
         "event_count": 500,
@@ -27,27 +38,27 @@
       }
     },
     "authorization": {
-      "p50_ms": 0.0105,
-      "p95_ms": 0.0119,
-      "p99_ms": 0.0143,
+      "p50_ms": 0.0113,
+      "p95_ms": 0.0129,
+      "p99_ms": 0.0161,
       "requests": 2000,
-      "throughput_per_second": 90410.12
+      "throughput_per_second": 85833.87
     },
     "concurrent_enforcement": {
-      "elapsed_ms": 89.57,
+      "elapsed_ms": 1864.365,
       "executed": 200,
       "requests": 200,
-      "throughput_per_second": 2232.88
+      "throughput_per_second": 107.28
     },
     "configuration_scanning": {
-      "elapsed_ms": 20.817,
+      "elapsed_ms": 18.77,
       "files": 100,
-      "files_per_second": 4803.74,
+      "files_per_second": 5327.76,
       "findings": 0
     },
     "permission_graph": {
       "edges": 100,
-      "elapsed_ms": 0.455,
+      "elapsed_ms": 0.432,
       "findings": 0,
       "nodes": 150
     }

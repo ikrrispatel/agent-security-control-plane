@@ -6,7 +6,7 @@ import json
 from typing import Any
 
 from .enforcement import EnforcementBoundary
-from .models import Decision, ToolRequest
+from .models import MAX_REQUEST_BYTES, Decision, ToolRequest
 
 
 class MCPGateway:
@@ -16,7 +16,9 @@ class MCPGateway:
         self.boundary = boundary
         self.bound_agent_id = bound_agent_id
 
-    def handle(self, message: dict[str, Any]) -> dict[str, Any]:
+    def handle(self, message: Any) -> dict[str, Any]:
+        if not isinstance(message, dict):
+            return self._error(None, -32600, "invalid JSON-RPC request")
         message_id = message.get("id")
         if message.get("jsonrpc") != "2.0" or not isinstance(message.get("method"), str):
             return self._error(message_id, -32600, "invalid JSON-RPC request")
@@ -103,6 +105,10 @@ class MCPGateway:
         return {"jsonrpc": "2.0", "id": message_id, "error": {"code": code, "message": message}}
 
     def handle_line(self, line: str) -> str:
+        if len(line.encode()) > MAX_REQUEST_BYTES:
+            return json.dumps(
+                self._error(None, -32600, "JSON-RPC frame exceeds the 64 KiB limit"), sort_keys=True
+            )
         try:
             message = json.loads(line)
         except json.JSONDecodeError:

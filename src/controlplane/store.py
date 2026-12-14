@@ -6,6 +6,7 @@ import hashlib
 import json
 import sqlite3
 import threading
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -77,7 +78,9 @@ class AuditStore:
                 "VALUES (?, ?, ?)",
                 (agent_id, canonical_json(payload), now),
             )
-        self.append_event("agent_registered", {"agent_id": agent_id, "metadata": payload})
+            self._append_event_in_transaction(
+                "agent_registered", {"agent_id": agent_id, "metadata": payload}
+            )
 
     def list_agents(self) -> list[dict[str, Any]]:
         rows = self._connection.execute("SELECT * FROM agents ORDER BY agent_id").fetchall()
@@ -100,9 +103,19 @@ class AuditStore:
                 "VALUES (?, ?, ?, ?)",
                 (policy.version, canonical_json(policy.to_dict()), int(active), now),
             )
-        for capability in policy.capabilities:
-            self.save_capability(capability, emit_event=False)
-        self.append_event("policy_saved", {"version": policy.version, "active": active})
+            for capability in policy.capabilities:
+                self._connection.execute(
+                    "INSERT OR REPLACE INTO capabilities(capability_id, payload_json, revoked_at) "
+                    "VALUES (?, ?, ?)",
+                    (
+                        capability.capability_id,
+                        canonical_json(capability.to_dict()),
+                        isoformat(capability.revoked_at) if capability.revoked_at else None,
+                    ),
+                )
+            self._append_event_in_transaction(
+                "policy_saved", {"version": policy.version, "active": active}
+            )
 
     def load_active_policy(self) -> Policy | None:
         row = self._connection.execute(
@@ -132,8 +145,8 @@ class AuditStore:
                     isoformat(capability.revoked_at) if capability.revoked_at else None,
                 ),
             )
-        if emit_event:
-            self.append_event("capability_granted", capability.to_dict())
+            if emit_event:
+                self._append_event_in_transaction("capability_granted", capability.to_dict())
 
     def revoke_capability(self, capability_id: str, when: str) -> None:
         with self._transaction():
@@ -148,15 +161,81 @@ class AuditStore:
                 "UPDATE capabilities SET payload_json = ?, revoked_at = ? WHERE capability_id = ?",
                 (canonical_json(payload), when, capability_id),
             )
-        self.append_event(
-            "capability_revoked", {"capability_id": capability_id, "revoked_at": when}
-        )
+            self._append_event_in_transaction(
+                "capability_revoked", {"capability_id": capability_id, "revoked_at": when}
+            )
 
     def list_capabilities(self) -> list[dict[str, Any]]:
         rows = self._connection.execute(
             "SELECT payload_json FROM capabilities ORDER BY capability_id"
         ).fetchall()
         return [json.loads(row["payload_json"]) for row in rows]
+
+    def get_capability(self, capability_id: str) -> Capability | None:
+        row = self._connection.execute(
+            "SELECT payload_json FROM capabilities WHERE capability_id = ?", (capability_id,)
+        ).fetchone()
+        return Capability.from_dict(json.loads(row["payload_json"])) if row else None
+
+    def consume_capability(
+        self,
+        capability_id: str,
+        request: ToolRequest,
+        now,
+        fallback: Capability | None = None,
+        before_commit: Callable[[], None] | None = None,
+    ) -> tuple[bool, str, Capability | None]:
+        """Atomically validate, increment, and audit a capability use."""
+        with self._transaction():
+            row = self._connection.execute(
+                "SELECT payload_json FROM capabilities WHERE capability_id = ?", (capability_id,)
+            ).fetchone()
+            capability = (
+                Capability.from_dict(json.loads(row["payload_json"]))
+                if row
+                else fallback
+            )
+            if capability is None:
+                return False, "capability_unknown", None
+            valid, reason = capability.matches(request, now)
+            if not valid:
+                return False, reason, capability
+            if capability.requires_approval:
+                return False, "capability_requires_approval", capability
+            updated = Capability(
+                capability_id=capability.capability_id,
+                agent_id=capability.agent_id,
+                tool=capability.tool,
+                action=capability.action,
+                resource=capability.resource,
+                issued_at=capability.issued_at,
+                expires_at=capability.expires_at,
+                max_uses=capability.max_uses,
+                uses=capability.uses + 1,
+                revoked_at=capability.revoked_at,
+                requires_approval=capability.requires_approval,
+            )
+            self._connection.execute(
+                "INSERT OR REPLACE INTO capabilities(capability_id, payload_json, revoked_at) "
+                "VALUES (?, ?, ?)",
+                (
+                    updated.capability_id,
+                    canonical_json(updated.to_dict()),
+                    isoformat(updated.revoked_at) if updated.revoked_at else None,
+                ),
+            )
+            self._append_event_in_transaction(
+                "capability_consumed",
+                {
+                    "capability_id": updated.capability_id,
+                    "request_id": request.request_id,
+                    "uses": updated.uses,
+                    "max_uses": updated.max_uses,
+                },
+            )
+            if before_commit is not None:
+                before_commit()
+            return True, "capability_consumed", updated
 
     def consume_nonce(self, request: ToolRequest) -> bool:
         try:
@@ -166,40 +245,43 @@ class AuditStore:
                     "VALUES (?, ?, ?, ?)",
                     (request.agent_id, request.nonce, request.request_id, isoformat(utc_now())),
                 )
+                self._append_event_in_transaction(
+                    "nonce_consumed",
+                    {
+                        "agent_id": request.agent_id,
+                        "nonce": request.nonce,
+                        "request_id": request.request_id,
+                    },
+                )
             return True
         except sqlite3.IntegrityError:
             return False
 
     def append_event(self, event_type: str, payload: dict[str, Any]) -> int:
-        with self._lock:
-            with self._transaction():
-                row = self._connection.execute(
-                    "SELECT sequence, event_hash FROM audit_events ORDER BY sequence DESC LIMIT 1"
-                ).fetchone()
-                sequence = int(row["sequence"]) + 1 if row else 1
-                previous_hash = str(row["event_hash"]) if row else "0" * 64
-                created_at = isoformat(utc_now())
-                body = {
-                    "sequence": sequence,
-                    "event_type": event_type,
-                    "payload": payload,
-                    "previous_hash": previous_hash,
-                    "created_at": created_at,
-                }
-                event_hash = hashlib.sha256(canonical_json(body).encode()).hexdigest()
-                self._connection.execute(
-                    "INSERT INTO audit_events(sequence, event_type, payload_json, previous_hash, "
-                    "event_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-                    (
-                        sequence,
-                        event_type,
-                        canonical_json(payload),
-                        previous_hash,
-                        event_hash,
-                        created_at,
-                    ),
-                )
-                return sequence
+        with self._transaction():
+            return self._append_event_in_transaction(event_type, payload)
+
+    def _append_event_in_transaction(self, event_type: str, payload: dict[str, Any]) -> int:
+        row = self._connection.execute(
+            "SELECT sequence, event_hash FROM audit_events ORDER BY sequence DESC LIMIT 1"
+        ).fetchone()
+        sequence = int(row["sequence"]) + 1 if row else 1
+        previous_hash = str(row["event_hash"]) if row else "0" * 64
+        created_at = isoformat(utc_now())
+        body = {
+            "sequence": sequence,
+            "event_type": event_type,
+            "payload": payload,
+            "previous_hash": previous_hash,
+            "created_at": created_at,
+        }
+        event_hash = hashlib.sha256(canonical_json(body).encode()).hexdigest()
+        self._connection.execute(
+            "INSERT INTO audit_events(sequence, event_type, payload_json, previous_hash, "
+            "event_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (sequence, event_type, canonical_json(payload), previous_hash, event_hash, created_at),
+        )
+        return sequence
 
     def record_decision(
         self, request: ToolRequest, decision: AuthorizationDecision, executed: bool
@@ -237,14 +319,25 @@ class AuditStore:
         previous_hash = "0" * 64
         errors: list[str] = []
         for row in rows:
-            sequence = int(row["sequence"])
+            try:
+                sequence = int(row["sequence"])
+            except (TypeError, ValueError):
+                errors.append(f"invalid_sequence:{row['sequence']!r}")
+                continue
             if sequence != expected_sequence:
                 errors.append(f"sequence_gap:expected={expected_sequence}:actual={sequence}")
                 expected_sequence = sequence
+            try:
+                payload = json.loads(row["payload_json"])
+            except (TypeError, json.JSONDecodeError):
+                errors.append(f"invalid_payload_json:sequence={sequence}")
+                payload = None
+            if not isinstance(payload, dict):
+                errors.append(f"invalid_payload_object:sequence={sequence}")
             body = {
                 "sequence": sequence,
                 "event_type": row["event_type"],
-                "payload": json.loads(row["payload_json"]),
+                "payload": payload,
                 "previous_hash": row["previous_hash"],
                 "created_at": row["created_at"],
             }

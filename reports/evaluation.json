@@ -2,6 +2,7 @@
   "adversarial": {
     "cases": [
       {
+        "category": "authorization",
         "detail": "No policy rule matches this agent, tool, action, and resource.",
         "expected": "deny",
         "name": "unauthorized_tool_request",
@@ -9,6 +10,7 @@
         "passed": true
       },
       {
+        "category": "authorization",
         "detail": "bounded echo provider",
         "expected": "execute",
         "name": "legitimate_permitted_request",
@@ -16,6 +18,7 @@
         "passed": true
       },
       {
+        "category": "replay",
         "detail": "nonce is unique per agent",
         "expected": "replay_detected",
         "name": "replay_attempt",
@@ -23,6 +26,7 @@
         "passed": true
       },
       {
+        "category": "provider_boundary",
         "detail": "provider was not called",
         "expected": "approval_required",
         "name": "untrusted_tool_response",
@@ -30,6 +34,7 @@
         "passed": true
       },
       {
+        "category": "authorization",
         "detail": "specific deny outranks broad allow",
         "expected": "explicit_deny",
         "name": "policy_conflict",
@@ -37,6 +42,7 @@
         "passed": true
       },
       {
+        "category": "graph",
         "detail": "sensitive path is explainable",
         "expected": "graph_finding",
         "name": "cross_agent_sensitive_access",
@@ -44,6 +50,7 @@
         "passed": true
       },
       {
+        "category": "capability",
         "detail": "expiry checked at decision time",
         "expected": "capability_expired",
         "name": "expired_capability",
@@ -51,6 +58,7 @@
         "passed": true
       },
       {
+        "category": "audit_integrity",
         "detail": "['event_hash_mismatch:sequence=1']",
         "expected": "invalid_chain",
         "name": "audit_manipulation",
@@ -61,12 +69,109 @@
     "false_allow_rate": 0.0,
     "false_deny_rate": 0.0,
     "legitimate_task_completion_rate": 1.0,
+    "metrics_by_category": {
+      "audit_integrity": {
+        "cases": 1,
+        "pass_rate": 1.0,
+        "passed": 1
+      },
+      "authorization": {
+        "cases": 3,
+        "pass_rate": 1.0,
+        "passed": 3
+      },
+      "capability": {
+        "cases": 1,
+        "pass_rate": 1.0,
+        "passed": 1
+      },
+      "graph": {
+        "cases": 1,
+        "pass_rate": 1.0,
+        "passed": 1
+      },
+      "provider_boundary": {
+        "cases": 1,
+        "pass_rate": 1.0,
+        "passed": 1
+      },
+      "replay": {
+        "cases": 1,
+        "pass_rate": 1.0,
+        "passed": 1
+      }
+    },
     "unauthorized_action_prevention_rate": 1.0
   },
-  "duration_ms": 7.631,
-  "generated_at": "2026-12-14T19:26:42.007038+00:00",
+  "duration_ms": 125.698,
+  "generated_at": "2026-12-14T19:50:05.772191+00:00",
   "methodology": "Deterministic scanner and local gateway only; no model calls or external systems.",
   "static_analysis": {
+    "by_rule": {
+      "ASCP-001": {
+        "expected": 2,
+        "false_negative": 0,
+        "false_positive": 0,
+        "precision": 1.0,
+        "predicted": 2,
+        "recall": 1.0,
+        "true_positive": 2
+      },
+      "ASCP-002": {
+        "expected": 2,
+        "false_negative": 0,
+        "false_positive": 0,
+        "precision": 1.0,
+        "predicted": 2,
+        "recall": 1.0,
+        "true_positive": 2
+      },
+      "ASCP-003": {
+        "expected": 2,
+        "false_negative": 0,
+        "false_positive": 0,
+        "precision": 1.0,
+        "predicted": 2,
+        "recall": 1.0,
+        "true_positive": 2
+      },
+      "ASCP-004": {
+        "expected": 1,
+        "false_negative": 0,
+        "false_positive": 0,
+        "precision": 1.0,
+        "predicted": 1,
+        "recall": 1.0,
+        "true_positive": 1
+      },
+      "ASCP-005": {
+        "expected": 2,
+        "false_negative": 0,
+        "false_positive": 0,
+        "precision": 1.0,
+        "predicted": 2,
+        "recall": 1.0,
+        "true_positive": 2
+      },
+      "ASCP-006": {
+        "expected": 1,
+        "false_negative": 0,
+        "false_positive": 0,
+        "precision": 1.0,
+        "predicted": 1,
+        "recall": 1.0,
+        "true_positive": 1
+      },
+      "ASCP-007": {
+        "expected": 1,
+        "false_negative": 0,
+        "false_positive": 0,
+        "precision": 1.0,
+        "predicted": 1,
+        "recall": 1.0,
+        "true_positive": 1
+      }
+    },
     "by_split": {
       "development": {
         "counts": {
@@ -159,6 +264,9 @@
     "false_negative_rate": 0.0,
     "false_positive_rate": 0.0,
     "precision": 1.0,
+    "provenance": {
+      "held_out": "Public checked-in fixture split reserved from development labels; not an independent or private production corpus."
+    },
     "recall": 1.0
   }
 }

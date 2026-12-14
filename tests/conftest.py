@@ -18,6 +18,7 @@ def request(
     nonce: str = "nonce-0001",
     agent_id: str = "researcher",
     capability_id: str | None = None,
+    timestamp: datetime = NOW,
 ) -> ToolRequest:
     return ToolRequest(
         request_id=f"request-{nonce}",
@@ -28,7 +29,7 @@ def request(
         arguments={"message": "hello"},
         capability_id=capability_id,
         nonce=nonce,
-        timestamp=NOW,
+        timestamp=timestamp,
     )
 
 

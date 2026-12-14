@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import json
+import multiprocessing as mp
 import threading
 import time
 from collections import defaultdict, deque
-from concurrent.futures import ThreadPoolExecutor
-from concurrent.futures import TimeoutError as FutureTimeoutError
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -18,6 +17,18 @@ from .store import AuditStore
 
 class ToolProvider(Protocol):
     def execute(self, request: ToolRequest) -> Any: ...
+
+
+def _provider_worker(provider: ToolProvider, request: ToolRequest, connection) -> None:
+    try:
+        connection.send(("ok", provider.execute(request)))
+    except Exception as exc:  # child faults are converted into a bounded response
+        try:
+            connection.send(("error", type(exc).__name__))
+        except (BrokenPipeError, EOFError, OSError):
+            pass
+    finally:
+        connection.close()
 
 
 class LocalToolProvider:
@@ -90,10 +101,29 @@ class EnforcementBoundary:
         self.timeout_seconds = timeout_seconds
         self.max_output_bytes = max_output_bytes
         self.rate_limiter = RateLimiter(rate_limit, rate_window_seconds)
-        self._executor = ThreadPoolExecutor(max_workers=8, thread_name_prefix="ascp-provider")
 
     def close(self) -> None:
-        self._executor.shutdown(wait=True, cancel_futures=True)
+        return
+
+    def authorize(self, request: ToolRequest) -> AuthorizationDecision:
+        authorization = self.engine.authorize(request)
+        if authorization.decision != Decision.ALLOW or not authorization.capability_id:
+            return authorization
+        persisted = self.store.get_capability(authorization.capability_id)
+        if persisted is None:
+            return authorization
+        valid, reason = persisted.matches(request, self.engine.now())
+        if valid:
+            return authorization
+        return AuthorizationDecision(
+            Decision.DENY,
+            reason,
+            "Persisted capability "
+            f"{persisted.capability_id} does not authorize this request ({reason}).",
+            self.engine.policy.version,
+            authorization.matched_rule,
+            persisted.capability_id,
+        )
 
     def _deny(self, request: ToolRequest, reason_code: str, explanation: str) -> ExecutionResult:
         decision = AuthorizationDecision(
@@ -134,7 +164,7 @@ class EnforcementBoundary:
                 audit_sequence=result.audit_sequence,
             )
 
-        authorization = self.engine.authorize(request)
+        authorization = self.authorize(request)
         if authorization.decision != Decision.ALLOW:
             sequence = self.store.record_decision(request, authorization, False)
             return ExecutionResult(
@@ -145,13 +175,6 @@ class EnforcementBoundary:
                 elapsed_ms=(time.perf_counter() - started) * 1000,
                 audit_sequence=sequence,
             )
-        if authorization.capability_id and not self.engine.consume_capability(
-            authorization.capability_id, request
-        ):
-            return self._deny(
-                request, "capability_race", "Capability became invalid before execution."
-            )
-
         provider = self.providers.get(request.tool)
         if provider is None:
             return self._deny(
@@ -160,9 +183,67 @@ class EnforcementBoundary:
                 f"No provider is registered for tool {request.tool}.",
             )
 
-        future = self._executor.submit(provider.execute, request)
+        context = mp.get_context("spawn")
+        parent_connection, child_connection = context.Pipe(duplex=False)
+        process = context.Process(
+            target=_provider_worker,
+            args=(provider, request, child_connection),
+            name="ascp-provider",
+            daemon=True,
+        )
+        process_started = False
+
+        def start_process() -> None:
+            nonlocal process_started
+            process.start()
+            process_started = True
+
         try:
-            output = future.result(timeout=self.timeout_seconds)
+            if authorization.capability_id:
+                fallback = self.engine.capability(authorization.capability_id)
+                consumed, reason, updated = self.store.consume_capability(
+                    authorization.capability_id,
+                    request,
+                    self.engine.now(),
+                    fallback=fallback,
+                    before_commit=start_process,
+                )
+                if updated is not None:
+                    self.engine.set_capability(updated)
+                if not consumed:
+                    return self._deny(
+                        request,
+                        reason,
+                        f"Capability became invalid before execution ({reason}).",
+                    )
+            else:
+                start_process()
+            child_connection.close()
+            if not parent_connection.poll(self.timeout_seconds):
+                process.terminate()
+                process.join(timeout=0.5)
+                decision = AuthorizationDecision(
+                    Decision.DENY,
+                    "provider_timeout",
+                    "The provider exceeded the enforcement timeout and was terminated.",
+                    self.engine.policy.version,
+                    authorization.matched_rule,
+                    authorization.capability_id,
+                )
+                sequence = self.store.record_decision(request, decision, False)
+                return ExecutionResult(
+                    request,
+                    decision,
+                    False,
+                    error=decision.explanation,
+                    elapsed_ms=(time.perf_counter() - started) * 1000,
+                    audit_sequence=sequence,
+                )
+            status, value = parent_connection.recv()
+            process.join(timeout=0.5)
+            if status != "ok":
+                raise RuntimeError(str(value))
+            output = value
             if len(canonical_json(output).encode()) > self.max_output_bytes:
                 decision = AuthorizationDecision(
                     Decision.DENY,
@@ -181,25 +262,6 @@ class EnforcementBoundary:
                     elapsed_ms=(time.perf_counter() - started) * 1000,
                     audit_sequence=sequence,
                 )
-        except FutureTimeoutError:
-            future.cancel()
-            decision = AuthorizationDecision(
-                Decision.DENY,
-                "provider_timeout",
-                "The provider exceeded the enforcement timeout; its result was not returned.",
-                self.engine.policy.version,
-                authorization.matched_rule,
-                authorization.capability_id,
-            )
-            sequence = self.store.record_decision(request, decision, False)
-            return ExecutionResult(
-                request,
-                decision,
-                False,
-                error=decision.explanation,
-                elapsed_ms=(time.perf_counter() - started) * 1000,
-                audit_sequence=sequence,
-            )
         except Exception as exc:  # provider faults are contained at the boundary
             decision = AuthorizationDecision(
                 Decision.DENY,
@@ -218,6 +280,13 @@ class EnforcementBoundary:
                 elapsed_ms=(time.perf_counter() - started) * 1000,
                 audit_sequence=sequence,
             )
+        finally:
+            child_connection.close()
+            parent_connection.close()
+            if process_started and process.is_alive():
+                process.terminate()
+            if process_started:
+                process.join(timeout=0.5)
 
         sequence = self.store.record_decision(request, authorization, True)
         self.store.append_event(

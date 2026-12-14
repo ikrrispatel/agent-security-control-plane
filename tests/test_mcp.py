@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 from controlplane.enforcement import EnforcementBoundary, LocalToolProvider
 from controlplane.mcp import MCPGateway
 from controlplane.store import AuditStore
@@ -57,3 +59,11 @@ def test_mcp_rejects_unbound_agent_before_execution(engine, tmp_path) -> None:
     )
     assert response["error"]["code"] == -32001
     assert store.list_audit() == []
+
+
+def test_mcp_rejects_non_object_and_oversized_frames(engine, tmp_path) -> None:
+    store = AuditStore(tmp_path / "mcp-frame.sqlite3")
+    boundary = EnforcementBoundary(engine, store, {"echo": LocalToolProvider(tmp_path)})
+    gateway = MCPGateway(boundary, "researcher")
+    assert gateway.handle([])["error"]["code"] == -32600
+    assert json.loads(gateway.handle_line("x" * 70_000))["error"]["code"] == -32600

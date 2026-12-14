@@ -35,8 +35,9 @@ class PolicyRule:
     expires_at: datetime | None = None
     reason: str = ""
 
-    def matches(self, request: ToolRequest) -> bool:
-        if self.expires_at is not None and request.timestamp >= self.expires_at:
+    def matches(self, request: ToolRequest, now: datetime | None = None) -> bool:
+        current = now or utc_now()
+        if self.expires_at is not None and current >= self.expires_at:
             return False
         return all(
             (
@@ -107,10 +108,22 @@ class Capability:
     revoked_at: datetime | None = None
     requires_approval: bool = False
 
+    def __post_init__(self) -> None:
+        if self.max_uses is not None and self.max_uses < 1:
+            raise ValueError("max_uses must be positive when specified")
+        if self.uses < 0:
+            raise ValueError("uses cannot be negative")
+        if self.max_uses is not None and self.uses > self.max_uses:
+            raise ValueError("uses cannot exceed max_uses")
+        if self.expires_at is not None and self.expires_at <= self.issued_at:
+            raise ValueError("expires_at must be after issued_at")
+
     def matches(self, request: ToolRequest, now: datetime | None = None) -> tuple[bool, str]:
         current = now or utc_now()
         if self.revoked_at is not None:
             return False, "capability_revoked"
+        if current < self.issued_at:
+            return False, "capability_not_yet_valid"
         if self.expires_at is not None and current >= self.expires_at:
             return False, "capability_expired"
         if self.max_uses is not None and self.uses >= self.max_uses:
@@ -208,7 +221,8 @@ class PolicyEngine:
         self._lock = threading.RLock()
 
     def _matching_rules(self, request: ToolRequest) -> list[PolicyRule]:
-        matches = [rule for rule in self.policy.rules if rule.matches(request)]
+        current = self._now()
+        matches = [rule for rule in self.policy.rules if rule.matches(request, current)]
         effect_rank = {Decision.DENY: 3, Decision.APPROVAL_REQUIRED: 2, Decision.ALLOW: 1}
         return sorted(
             matches,
@@ -278,6 +292,16 @@ class PolicyEngine:
                     rule.rule_id,
                     capability_id,
                 )
+            if capability.requires_approval:
+                return AuthorizationDecision(
+                    Decision.APPROVAL_REQUIRED,
+                    "human_approval_required",
+                    f"Capability {capability_id} requires human approval before execution.",
+                    self.policy.version,
+                    rule.rule_id,
+                    capability_id,
+                    True,
+                )
             return AuthorizationDecision(
                 Decision.ALLOW,
                 "authorized",
@@ -291,6 +315,8 @@ class PolicyEngine:
         with self._lock:
             capability = self._capabilities.get(capability_id)
             if capability is None:
+                return False
+            if capability.requires_approval:
                 return False
             valid, _ = capability.matches(request, self._now())
             if not valid:
@@ -332,3 +358,14 @@ class PolicyEngine:
     def capabilities(self) -> tuple[Capability, ...]:
         with self._lock:
             return tuple(self._capabilities.values())
+
+    def capability(self, capability_id: str) -> Capability | None:
+        with self._lock:
+            return self._capabilities.get(capability_id)
+
+    def set_capability(self, capability: Capability) -> None:
+        with self._lock:
+            self._capabilities[capability.capability_id] = capability
+
+    def now(self) -> datetime:
+        return self._now()

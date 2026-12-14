@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import platform
+import statistics
 import sys
 import tempfile
 import time
@@ -74,9 +75,13 @@ def main() -> int:
         }
         for index in range(100):
             (root / f"config-{index}.json").write_text(json.dumps(config), encoding="utf-8")
-        scan_start = time.perf_counter()
+        scan_durations: list[float] = []
         scan_report = scan_path(root)
-        scan_elapsed = time.perf_counter() - scan_start
+        for _ in range(5):
+            scan_start = time.perf_counter()
+            scan_report = scan_path(root)
+            scan_durations.append(time.perf_counter() - scan_start)
+        scan_elapsed = statistics.mean(scan_durations)
 
         graph_doc = {
             "resources": [{"id": f"docs/{index}"} for index in range(50)],
@@ -134,7 +139,19 @@ def main() -> int:
         "methodology": {
             "synthetic": True,
             "note": "Single-process local measurements; no external MCP server, network, "
-            "or production storage.",
+            "or production storage. Scan timings use five repetitions; authorization "
+            "uses 2,000 requests; enforcement uses 200 requests.",
+        },
+        "dispersion": {
+            "configuration_scanning": {
+                "samples": len(scan_durations),
+                "mean_ms": round(statistics.mean(scan_durations) * 1000, 3),
+                "stdev_ms": round(statistics.stdev(scan_durations) * 1000, 3),
+            },
+            "authorization": {
+                "samples": len(authorize_times),
+                "stdev_ms": round(statistics.stdev(authorize_times), 4),
+            },
         },
         "memory": {
             "peak_tracemalloc_bytes": peak_memory,

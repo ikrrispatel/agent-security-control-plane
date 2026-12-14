@@ -19,9 +19,9 @@ interception, multi-node replication, or tamper-proof storage. See
 
 ```bash
 uv run --locked pytest
-python -m controlplane scan tests/fixtures/unsafe --json
-python -m controlplane graph examples/graph.json --json
-python -m controlplane authorize --policy examples/policy.json --request request.json
+uv run --locked python -m controlplane scan tests/fixtures/unsafe --json
+uv run --locked python -m controlplane graph examples/graph.json --json
+uv run --locked python -m controlplane authorize --policy examples/policy.json --request examples/request.json
 ```
 
 The runtime has no production dependencies beyond Python 3.11+ standard
@@ -44,20 +44,20 @@ JSON-RPC gateway and `api.py` exposes local inspection routes.
 
 ```bash
 # Deterministic configuration scan and graph analysis
-python -m controlplane scan tests/fixtures/unsafe --json
-python -m controlplane graph examples/graph.json --json
+uv run --locked python -m controlplane scan tests/fixtures/unsafe --json
+uv run --locked python -m controlplane graph examples/graph.json --json
 
 # Policy decision or actual bounded local execution
-python -m controlplane authorize --policy examples/policy.json --request request.json
-python -m controlplane enforce --policy examples/policy.json --request request.json --db ascp.sqlite3
+uv run --locked python -m controlplane authorize --policy examples/policy.json --request examples/request.json
+uv run --locked python -m controlplane enforce --policy examples/policy.json --request examples/request.json --db ascp.sqlite3
 
 # Local API or MCP stdio gateway
-python -m controlplane serve --policy examples/policy.json --db ascp.sqlite3 --agent-id researcher
-python -m controlplane mcp --policy examples/policy.json --db ascp.sqlite3 --agent-id researcher
+uv run --locked python -m controlplane serve --policy examples/policy.json --db ascp.sqlite3 --agent-id researcher
+uv run --locked python -m controlplane mcp --policy examples/policy.json --db ascp.sqlite3 --agent-id researcher
 
 # Evidence-producing validation
-PYTHONPATH=src python3 evaluations/run_evaluation.py
-PYTHONPATH=src python3 benchmarks/run_benchmarks.py
+uv run --locked python evaluations/run_evaluation.py
+uv run --locked python benchmarks/run_benchmarks.py
 ```
 
 The HTTP and MCP adapters require a configured transport identity; a request's
