@@ -11,6 +11,8 @@ coverage.xml
 reports/*.json
 reports/*.ndjson
 benchmarks/*.json
+!reports/evaluation.json
+!reports/benchmarks.json
 dist/
 build/
 *.egg-info/

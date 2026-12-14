@@ -1,0 +1,8 @@
+{
+  "agent": "reporter",
+  "tools": [
+    {"name": "read_report", "permissions": ["read"], "filesystem": {"path": "./reports", "mode": "read_only"}}
+  ],
+  "dependencies": ["reporter@2.1.0"]
+}
+

@@ -14,8 +14,8 @@ recorded instead of being split into artificial commits.
 | M6 | Durable store and tamper-evident audit chain | yes | restart, concurrency, tamper tests | complete | `pending` |
 | M7 | Runtime enforcement boundary and local provider | yes | integration and replay/timeout/rate tests | complete | `pending` |
 | M8 | MCP adapter and HTTP API | yes | contract, HTTP, CLI, and JSON-RPC tests | complete | `pending` |
-| M9 | Adversarial evaluation and held-out validation | yes | `reports/evaluation.json` | in progress | — |
-| M10 | Performance benchmark and optimization | yes | `reports/benchmarks.json` | planned | — |
+| M9 | Adversarial evaluation and held-out validation | yes | `reports/evaluation.json` | complete | `pending` |
+| M10 | Performance benchmark and optimization | yes | `reports/benchmarks.json` | in progress | — |
 | M11 | CLI, documentation, CI, security and dependency gates | yes | README, docs, workflow, scan reports | planned | — |
 | M12 | Independent review and remediation | yes | `reports/independent-review.md` | planned | — |
 | M13 | Release preparation and profile synchronization | yes | quality manifest, release/profile artifacts | planned | — |

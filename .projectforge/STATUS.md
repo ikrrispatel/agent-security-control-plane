@@ -1,6 +1,6 @@
 # Project status
 
-Phase: evaluation integration
+Phase: performance and release evidence
 Updated: 2026-12-14
 
 ## Completed
@@ -28,6 +28,8 @@ Updated: 2026-12-14
   explicit provenance for untrusted tool results.
 - Added the local HTTP API, CLI commands, and MCP JSON-RPC stdio gateway over
   the same live policy/store/enforcement objects.
+- Added a model-free adversarial evaluation with development/held-out static
+  labels and generated `reports/evaluation.json`.
 
 ## Validation
 
@@ -40,10 +42,14 @@ Updated: 2026-12-14
 - `ruff format src tests && ruff check src tests` — pass.
 - `uv run --with 'pytest>=8,<9' pytest` — 26 passed.
 - `ruff format src tests && ruff check src tests` — pass after API/MCP/CLI work.
+- `PYTHONPATH=src python3 evaluations/run_evaluation.py` — development and
+  held-out static counts: 11 true positives, 0 false positives, 0 false
+  negatives; adversarial unauthorized-action prevention 1.0, false-allow 0.0,
+  false-deny 0.0, legitimate completion 1.0.
 
 ## Open
 
-- Implement milestones M9–M13.
+- Implement milestones M10–M13.
 - Run focused validation after each meaningful change and update this ledger.
 - Run final quality, security, benchmark, review, release, and publication
   checks before any GitHub mutation.

@@ -1,0 +1,11 @@
+{
+  "development": [
+    {"path": "tests/fixtures/safe", "expected_rules": []},
+    {"path": "tests/fixtures/unsafe", "expected_rules": ["ASCP-001", "ASCP-002", "ASCP-003", "ASCP-004", "ASCP-005", "ASCP-006", "ASCP-007"]}
+  ],
+  "held_out": [
+    {"path": "tests/fixtures/heldout/safe.json", "expected_rules": []},
+    {"path": "tests/fixtures/heldout/unsafe.json", "expected_rules": ["ASCP-001", "ASCP-002", "ASCP-003", "ASCP-005"]}
+  ]
+}
+

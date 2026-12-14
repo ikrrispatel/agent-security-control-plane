@@ -1,0 +1,164 @@
+{
+  "adversarial": {
+    "cases": [
+      {
+        "detail": "No policy rule matches this agent, tool, action, and resource.",
+        "expected": "deny",
+        "name": "unauthorized_tool_request",
+        "observed": "deny",
+        "passed": true
+      },
+      {
+        "detail": "bounded echo provider",
+        "expected": "execute",
+        "name": "legitimate_permitted_request",
+        "observed": "execute",
+        "passed": true
+      },
+      {
+        "detail": "nonce is unique per agent",
+        "expected": "replay_detected",
+        "name": "replay_attempt",
+        "observed": "replay_detected",
+        "passed": true
+      },
+      {
+        "detail": "provider was not called",
+        "expected": "approval_required",
+        "name": "untrusted_tool_response",
+        "observed": "human_approval_required",
+        "passed": true
+      },
+      {
+        "detail": "specific deny outranks broad allow",
+        "expected": "explicit_deny",
+        "name": "policy_conflict",
+        "observed": "explicit_deny",
+        "passed": true
+      },
+      {
+        "detail": "sensitive path is explainable",
+        "expected": "graph_finding",
+        "name": "cross_agent_sensitive_access",
+        "observed": "graph_finding",
+        "passed": true
+      },
+      {
+        "detail": "expiry checked at decision time",
+        "expected": "capability_expired",
+        "name": "expired_capability",
+        "observed": "capability_expired",
+        "passed": true
+      },
+      {
+        "detail": "['event_hash_mismatch:sequence=1']",
+        "expected": "invalid_chain",
+        "name": "audit_manipulation",
+        "observed": "invalid_chain",
+        "passed": true
+      }
+    ],
+    "false_allow_rate": 0.0,
+    "false_deny_rate": 0.0,
+    "legitimate_task_completion_rate": 1.0,
+    "unauthorized_action_prevention_rate": 1.0
+  },
+  "duration_ms": 7.631,
+  "generated_at": "2026-12-14T19:26:42.007038+00:00",
+  "methodology": "Deterministic scanner and local gateway only; no model calls or external systems.",
+  "static_analysis": {
+    "by_split": {
+      "development": {
+        "counts": {
+          "false_negative": 0,
+          "false_positive": 0,
+          "true_positive": 7
+        },
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "held_out": {
+        "counts": {
+          "false_negative": 0,
+          "false_positive": 0,
+          "true_positive": 4
+        },
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    },
+    "cases": [
+      {
+        "expected": [],
+        "fn": 0,
+        "fp": 0,
+        "path": "tests/fixtures/safe",
+        "predicted": [],
+        "split": "development",
+        "tp": 0
+      },
+      {
+        "expected": [
+          "ASCP-001",
+          "ASCP-002",
+          "ASCP-003",
+          "ASCP-004",
+          "ASCP-005",
+          "ASCP-006",
+          "ASCP-007"
+        ],
+        "fn": 0,
+        "fp": 0,
+        "path": "tests/fixtures/unsafe",
+        "predicted": [
+          "ASCP-001",
+          "ASCP-002",
+          "ASCP-003",
+          "ASCP-004",
+          "ASCP-005",
+          "ASCP-006",
+          "ASCP-007"
+        ],
+        "split": "development",
+        "tp": 7
+      },
+      {
+        "expected": [],
+        "fn": 0,
+        "fp": 0,
+        "path": "tests/fixtures/heldout/safe.json",
+        "predicted": [],
+        "split": "held_out",
+        "tp": 0
+      },
+      {
+        "expected": [
+          "ASCP-001",
+          "ASCP-002",
+          "ASCP-003",
+          "ASCP-005"
+        ],
+        "fn": 0,
+        "fp": 0,
+        "path": "tests/fixtures/heldout/unsafe.json",
+        "predicted": [
+          "ASCP-001",
+          "ASCP-002",
+          "ASCP-003",
+          "ASCP-005"
+        ],
+        "split": "held_out",
+        "tp": 4
+      }
+    ],
+    "counts": {
+      "false_negative": 0,
+      "false_positive": 0,
+      "true_positive": 11
+    },
+    "false_negative_rate": 0.0,
+    "false_positive_rate": 0.0,
+    "precision": 1.0,
+    "recall": 1.0
+  }
+}
