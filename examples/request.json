@@ -1,0 +1,10 @@
+{
+  "request_id": "demo-request-0001",
+  "agent_id": "researcher",
+  "tool": "echo",
+  "action": "invoke",
+  "resource": "tool:echo",
+  "arguments": {"message": "hello from the bounded demo"},
+  "capability_id": "cap-echo-research",
+  "nonce": "demo-request-0001"
+}

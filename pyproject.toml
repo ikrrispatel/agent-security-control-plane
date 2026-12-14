@@ -12,8 +12,8 @@ license = { file = "LICENSE" }
 authors = [{ name = "Krish Patel" }]
 dependencies = []
 
-[project.optional-dependencies]
-dev = ["pytest>=8.0,<9", "ruff>=0.7,<1"]
+[dependency-groups]
+dev = ["pytest>=9.0.3,<10", "ruff>=0.7,<1"]
 
 [project.scripts]
 ascp = "controlplane.cli:main"

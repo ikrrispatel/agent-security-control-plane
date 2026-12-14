@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv lock --check
+      - run: uv run ruff check src tests evaluations benchmarks
+      - run: uv run pytest
+      - run: uv run python evaluations/run_evaluation.py
+      - run: uv run python benchmarks/run_benchmarks.py
+      - run: uvx --from semgrep semgrep scan --config semgrep.yml --metrics off .
+      - run: uv run python -m json.tool .projectforge/quality.json > /dev/null
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          args: dir --redact --exit-code 1 .
+      - uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          ignore-unfixed: true
+

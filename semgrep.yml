@@ -1,0 +1,14 @@
+rules:
+  - id: ascp-no-eval
+    languages: [python]
+    message: Avoid dynamic eval in security-critical code.
+    severity: ERROR
+    patterns:
+      - pattern: eval(...)
+  - id: ascp-no-shell-true
+    languages: [python]
+    message: Shell execution is outside the bounded provider boundary.
+    severity: ERROR
+    patterns:
+      - pattern: subprocess.$FUNC(..., shell=True, ...)
+

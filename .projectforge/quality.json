@@ -1,0 +1,56 @@
+{
+  "stage": "portfolio",
+  "domain": "cybersecurity",
+  "complexity": "flagship",
+  "acceptance_criteria": [
+    {
+      "id": "typed-policy-core",
+      "description": "Typed, versioned, default-deny policy and capability lifecycle are implemented and tested.",
+      "status": "pass",
+      "evidence": ["src/controlplane/models.py", "src/controlplane/policy.py", "tests/test_policy.py"]
+    },
+    {
+      "id": "deterministic-scanner",
+      "description": "Configuration and instruction scanning produces structured, explainable findings.",
+      "status": "pass",
+      "evidence": ["src/controlplane/scanner.py", "tests/test_scanner.py", "reports/evaluation.json"]
+    },
+    {
+      "id": "graph-analysis",
+      "description": "Permission reachability and sensitive-resource paths are analyzed with explainable graph findings.",
+      "status": "pass",
+      "evidence": ["src/controlplane/graph.py", "tests/test_graph.py", "docs/INTERVIEW_PREPARATION.md"]
+    },
+    {
+      "id": "pre-execution-boundary",
+      "description": "HTTP/MCP requests cross a bound identity and pre-execution enforcement boundary before local providers.",
+      "status": "pass",
+      "evidence": ["src/controlplane/enforcement.py", "src/controlplane/api.py", "src/controlplane/mcp.py", "tests/test_enforcement.py", "tests/test_api.py", "tests/test_mcp.py"]
+    },
+    {
+      "id": "durable-audit",
+      "description": "SQLite state, replay protection, concurrent writes, and tamper-evident audit verification are implemented.",
+      "status": "pass",
+      "evidence": ["src/controlplane/store.py", "tests/test_store.py", "docs/ARCHITECTURE.md"]
+    },
+    {
+      "id": "security-evaluation",
+      "description": "Held-out evaluation, performance evidence, security checks, and release documentation are complete.",
+      "status": "pass",
+      "evidence": ["reports/evaluation.json", "reports/benchmarks.json", "reports/security.md", "README.md"]
+    }
+  ],
+  "evidence": {
+    "reference_analysis": {"status": "pass", "evidence": ["references/REFERENCE_ANALYSIS.md"]},
+    "license_review": {"status": "pass", "evidence": ["references/LICENSE_REVIEW.md", "LICENSE"]},
+    "dependencies": {"status": "pass", "evidence": ["reports/dependencies.md", "pyproject.toml", "uv.lock"]},
+    "tests": {"status": "pass", "evidence": ["reports/tests.md", "tests"]},
+    "security": {"status": "pass", "evidence": ["reports/security.md", "SECURITY.md", "docs/THREAT_MODEL.md"]},
+    "benchmarks": {"status": "pass", "evidence": ["reports/benchmarks.json", "docs/BENCHMARKS.md"]},
+    "review": {"status": "pass", "evidence": ["reports/independent-review.md"]},
+    "documentation": {"status": "pass", "evidence": ["README.md", "docs/ARCHITECTURE.md", "docs/EVALUATION.md", "docs/INTERVIEW_PREPARATION.md"]},
+    "ci": {"status": "pass", "evidence": [".github/workflows/ci.yml", "reports/ci.md"]},
+    "domain_validation": {"status": "pass", "evidence": ["reports/domain-validation.md", "reports/evaluation.json"]}
+  },
+  "critical_findings": []
+}
