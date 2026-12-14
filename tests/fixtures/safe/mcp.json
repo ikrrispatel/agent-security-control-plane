@@ -1,0 +1,12 @@
+{
+  "servers": {
+    "docs": {
+      "command": "docs-server --root ./docs",
+      "permissions": ["read"],
+      "filesystem": {"path": "./docs", "mode": "read_only"},
+      "network": {"hosts": ["docs.example.test"]},
+      "dependencies": ["docs-server@1.4.2"]
+    }
+  }
+}
+
