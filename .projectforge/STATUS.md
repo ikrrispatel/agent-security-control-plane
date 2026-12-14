@@ -1,6 +1,6 @@
 # Project status
 
-Phase: documentation and quality gates
+Phase: release preparation
 Updated: 2026-12-14
 
 ## Completed
@@ -30,6 +30,15 @@ Updated: 2026-12-14
   the same live policy/store/enforcement objects.
 - Added a model-free adversarial evaluation with development/held-out static
   labels and generated `reports/evaluation.json`.
+- Added transport identity binding, killable provider processes, atomic
+  persisted capability consumption, trusted-time expiry, capability approval
+  enforcement, malformed-audit fail-closed verification, secret-redacted
+  scanner evidence, and malformed/oversized MCP frame handling.
+- Completed independent review and remediated all critical/high findings in
+  the local boundary; documented residual deployment risks.
+- Added locked dependency evidence, Semgrep/Gitleaks/Trivy configuration and
+  reports, least-privilege CI, architecture/interview documentation, and the
+  portfolio quality manifest.
 
 ## Validation
 
@@ -40,24 +49,35 @@ Updated: 2026-12-14
 - Git author and authenticated GitHub identity — match (`ikrrispatel`,
   `ikrrispatel@gmail.com`).
 - `ruff format src tests && ruff check src tests` — pass.
-- `uv run --with 'pytest>=8,<9' pytest` — 26 passed.
-- `ruff format src tests && ruff check src tests` — pass after API/MCP/CLI work.
-- `PYTHONPATH=src python3 evaluations/run_evaluation.py` — development and
-  held-out static counts: 11 true positives, 0 false positives, 0 false
-  negatives; adversarial unauthorized-action prevention 1.0, false-allow 0.0,
-  false-deny 0.0, legitimate completion 1.0.
-- `PYTHONPATH=src python3 benchmarks/run_benchmarks.py` — 100-file scan at
-  4,803.74 files/s, authorization p50/p95/p99 0.0105/0.0119/0.0143 ms,
-  concurrent enforcement 2,232.88 requests/s, audit writes 11,128.77 events/s,
-  and peak tracemalloc 1,899.82 KiB on Python 3.15.3 arm64 macOS; see the
-  generated report for workload sizes and limitations.
+- `UV_CACHE_DIR=/tmp/projectforge-uv-cache uv run --locked pytest` — 36 passed.
+- `ruff check .` — pass.
+- `UV_CACHE_DIR=/tmp/projectforge-uv-cache uv lock --check` — pass.
+- `uv run --locked python evaluations/run_evaluation.py` — development and
+  public fixture-holdout counts: 11 true positives, 0 false positives, 0 false
+  negatives; category metrics are separated in `reports/evaluation.json`.
+- `uv run --locked python benchmarks/run_benchmarks.py` — five-repetition
+  100-file scan mean 5,327.76 files/s, authorization p50/p95/p99
+  0.0113/0.0129/0.0161 ms, concurrent enforcement 107.28 requests/s, audit
+  writes 10,957.45 events/s, and peak tracemalloc 2,789.78 KiB on Python
+  3.15.3 arm64 macOS; see the generated report for workload sizes and
+  limitations.
+- `semgrep scan --config semgrep.yml --metrics off .` — 0 findings.
+- `gitleaks dir --config .gitleaks.toml --no-banner --redact --exit-code 1 .` —
+  no leaks.
+- `trivy fs --scanners vuln,secret,misconfig --quiet .` — 0 findings.
+- `scripts/project_quality_gate.sh projects/agent-security-control-plane
+  --stage portfolio` — all gates passed, 0 failures.
+- `graphify update .` — 323 nodes, 966 edges, 15 communities; code graph
+  current. Documentation semantic extraction remains unavailable without the
+  optional LLM key and is not used as release evidence.
 
 ## Open
 
-- Implement milestones M11–M13.
-- Run focused validation after each meaningful change and update this ledger.
-- Run final quality, security, benchmark, review, release, and publication
-  checks before any GitHub mutation.
+- Complete M13 release preparation, publication, Actions verification, profile
+  synchronization, and contribution reporting.
+- Keep the public fixture holdout and deployment identity-provider limitations
+  explicit in any release or profile language.
 
-Next action: run adversarial development and held-out evaluation.
+Next action: run the publication-stage quality gate, then publish and verify the
+GitHub release and profile evidence.
 
