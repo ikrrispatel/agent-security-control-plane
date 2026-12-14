@@ -1,0 +1,18 @@
+{
+  "trust_boundaries": [{"id": "workspace", "label": "local workspace"}],
+  "resources": [
+    {"id": "docs/*", "label": "project documentation", "boundary": "workspace"},
+    {"id": "secret:prod", "label": "production secret", "sensitive": true, "boundary": "workspace"},
+    {"id": "public:search", "label": "public search API"}
+  ],
+  "tools": [
+    {"id": "read_file", "resources": ["docs/*", "secret:prod"]},
+    {"id": "search", "resources": ["public:search"]}
+  ],
+  "agents": [
+    {"id": "researcher", "tools": ["read_file", "search"], "capabilities": ["cap-read-research"]},
+    {"id": "reviewer", "tools": ["search"]}
+  ],
+  "delegations": [{"from": "reviewer", "to": "researcher", "evidence": "workflow handoff"}]
+}
+

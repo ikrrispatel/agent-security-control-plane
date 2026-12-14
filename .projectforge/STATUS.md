@@ -1,6 +1,6 @@
 # Project status
 
-Phase: research and architecture
+Phase: core implementation — graph and policy complete
 Updated: 2026-12-14
 
 ## Completed
@@ -14,6 +14,13 @@ Updated: 2026-12-14
   Unbreak, and Amends portfolio boundaries.
 - Chosen architecture: deterministic Python core, SQLite store, explicit
   enforcement boundary, stdlib JSON-RPC and HTTP adapters.
+- Implemented typed contracts and deterministic scanner rules ASCP-000 through
+  ASCP-007 with safe/unsafe fixtures and line-level evidence.
+- Implemented O(V+E) permission reachability/shortest-path analysis with
+  explainable sensitive-resource and cross-agent findings.
+- Implemented versioned default-deny policy evaluation with deterministic
+  precedence, scoped capabilities, approval states, expiry, revocation, and
+  use limits.
 
 ## Validation
 
@@ -23,10 +30,13 @@ Updated: 2026-12-14
   rank 8 explicitly.
 - Git author and authenticated GitHub identity — match (`ikrrispatel`,
   `ikrrispatel@gmail.com`).
+- `ruff format src tests && ruff check src tests` — pass.
+- `uv run --with 'pytest>=8,<9' pytest` — 25 passed.
+- Focused graph/policy tests are included in the same 25-test pass.
 
 ## Open
 
-- Implement milestones M2–M13.
+- Implement milestones M6–M13.
 - Run focused validation after each meaningful change and update this ledger.
 - Run final quality, security, benchmark, review, release, and publication
   checks before any GitHub mutation.

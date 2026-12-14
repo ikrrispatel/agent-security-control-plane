@@ -6,12 +6,12 @@ recorded instead of being split into artificial commits.
 
 | ID | Milestone | Applicable | Acceptance evidence | Status | Commit |
 |---|---|---:|---|---|---|
-| M1 | Scope, threat model, reference and license analysis | yes | `PLAN.md`, `references/*`, `docs/THREAT_MODEL.md` | in progress | — |
-| M2 | Domain models and versioned configuration/policy parsing | yes | parser and validation tests | planned | — |
-| M3 | Deterministic static-analysis rule engine | yes | labeled fixtures, metrics report, CLI JSON | planned | — |
-| M4 | Permission/capability graph algorithms | yes | graph tests and complexity notes | planned | — |
-| M5 | Authorization engine and capability lifecycle | yes | conflict, expiry, approval, property tests | planned | — |
-| M6 | Durable store and tamper-evident audit chain | yes | restart, concurrency, tamper tests | planned | — |
+| M1 | Scope, threat model, reference and license analysis | yes | `PLAN.md`, `references/*`, `docs/THREAT_MODEL.md` | complete | `41a5d5a` |
+| M2 | Domain models and versioned configuration/policy parsing | yes | typed request/finding/location contracts and parser tests | complete | `pending` |
+| M3 | Deterministic static-analysis rule engine | yes | safe/unsafe fixtures, structured findings, malformed-config test | complete | `pending` |
+| M4 | Permission/capability graph algorithms | yes | graph tests and complexity notes | complete | `pending` |
+| M5 | Authorization engine and capability lifecycle | yes | conflict, expiry, approval, property tests | complete | `pending` |
+| M6 | Durable store and tamper-evident audit chain | yes | restart, concurrency, tamper tests | in progress | — |
 | M7 | Runtime enforcement boundary and local provider | yes | integration and replay/timeout/rate tests | planned | — |
 | M8 | MCP adapter and HTTP API | yes | contract and subprocess tests | planned | — |
 | M9 | Adversarial evaluation and held-out validation | yes | `reports/evaluation.json` | planned | — |
