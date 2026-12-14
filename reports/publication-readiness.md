@@ -30,3 +30,17 @@ authorized.
 
 This record is the approval for the exact clean release tree checked by the
 publication-stage ProjectForge gate.
+
+## Publication verification
+
+- Repository: https://github.com/ikrrispatel/agent-security-control-plane
+- Release: https://github.com/ikrrispatel/agent-security-control-plane/releases/tag/v0.1.0
+- Release target: commit `04823d7` on `main`
+- GitHub Actions: run `49379188918` passed all jobs, including Gitleaks and
+  Trivy
+- Repository description and topics: applied and verified
+- Profile README: applied in `ikrrispatel/ikrrispatel` commit
+  `e883903e79263f7e1418c9318a2e3d8d81a58faa`
+- Profile pinning: six recommendations are recorded in the profile-sync
+  artifact; GitHub exposes no supported API mutation for pinned repositories,
+  so no unsupported pin mutation was attempted.

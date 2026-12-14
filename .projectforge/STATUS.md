@@ -1,6 +1,6 @@
 # Project status
 
-Phase: release preparation
+Phase: published and synchronized
 Updated: 2026-12-14
 
 ## Completed
@@ -75,11 +75,13 @@ Updated: 2026-12-14
 
 M13 release preparation is complete. The publication-stage quality manifest and
 approval record are ready for the exact clean tree. The remaining external
-actions are routine publication, remote Actions verification, profile
-synchronization, and contribution reporting. Keep the public fixture holdout
-and deployment identity-provider limitations explicit in any release or profile
+actions are complete: the repository is public, `v0.1.0` is released, remote
+Actions passed, repository metadata is verified, and the profile README is
+synchronized. The six pin recommendations remain documented because GitHub
+provides no supported pin-management API. Keep the public fixture holdout and
+deployment identity-provider limitations explicit in any release or profile
 language.
 
-Next action: run the publication-stage quality gate, then publish and verify the
-GitHub release and profile evidence.
+Final evidence is in `reports/publication-readiness.md` and the root
+`reports/contributions/2026-12-14.md` reconciliation report.
 
