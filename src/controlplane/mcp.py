@@ -10,8 +10,11 @@ from .models import Decision, ToolRequest
 
 
 class MCPGateway:
-    def __init__(self, boundary: EnforcementBoundary) -> None:
+    def __init__(self, boundary: EnforcementBoundary, bound_agent_id: str) -> None:
+        if not bound_agent_id:
+            raise ValueError("bound_agent_id is required for the MCP adapter")
         self.boundary = boundary
+        self.bound_agent_id = bound_agent_id
 
     def handle(self, message: dict[str, Any]) -> dict[str, Any]:
         message_id = message.get("id")
@@ -53,6 +56,12 @@ class MCPGateway:
         if not isinstance(name, str) or not isinstance(arguments, dict):
             return self._error(
                 message_id, -32602, "tools/call requires string name and object arguments"
+            )
+        if str(params.get("agent_id", "")) != self.bound_agent_id:
+            return self._error(
+                message_id,
+                -32001,
+                "agent identity does not match the bound transport identity",
             )
         try:
             request = ToolRequest(

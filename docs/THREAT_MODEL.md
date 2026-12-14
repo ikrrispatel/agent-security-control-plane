@@ -18,8 +18,9 @@ an agent or tool that bypasses its gateway.
 
 ## Trust boundaries
 
-1. Agent output/request → typed request validation. Agent-supplied fields never
-   select policy files or override server-side identity.
+1. Agent output/request → typed request validation. HTTP/MCP adapters bind a
+   configured transport identity and reject a mismatched agent field before
+   authorization; the CLI remains an operator-local interface.
 2. Configuration files → deterministic scanner. Text is data, not instructions.
 3. MCP/HTTP caller → `EnforcementBoundary`. Authorization occurs before a
    provider is called.
@@ -59,4 +60,7 @@ an agent or tool that bypasses its gateway.
   arbitrary commands.
 - Human approval is represented as an explicit decision state; this release
   does not provide an identity provider or a human workflow UI.
+- The adapters do not implement an identity provider. A production multi-agent
+  deployment must authenticate the caller and supply the authenticated ID to a
+  bound adapter or proxy; the local CLI/API/MCP process is not that provider.
 

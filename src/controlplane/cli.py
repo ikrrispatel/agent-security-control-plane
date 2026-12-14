@@ -84,11 +84,13 @@ def build_parser() -> argparse.ArgumentParser:
     serve.add_argument("--scanner-root", default=".")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8765)
+    serve.add_argument("--agent-id", required=True, help="identity bound to this local adapter")
 
     mcp = commands.add_parser("mcp", help="run the JSON-RPC MCP gateway on stdio")
     mcp.add_argument("--policy", required=True)
     mcp.add_argument("--db", default="ascp.sqlite3")
     mcp.add_argument("--workspace", default=".")
+    mcp.add_argument("--agent-id", required=True, help="identity bound to this local adapter")
     return parser
 
 
@@ -126,7 +128,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command in {"serve", "mcp"}:
         _, store, boundary = _runtime(args.policy, args.db, args.workspace)
         if args.command == "mcp":
-            gateway = MCPGateway(boundary)
+            gateway = MCPGateway(boundary, args.agent_id)
             try:
                 for line in sys.stdin:
                     if line.strip():
@@ -135,7 +137,9 @@ def main(argv: list[str] | None = None) -> int:
                 boundary.close()
                 store.close()
             return 0
-        server = ControlPlaneHTTPServer((args.host, args.port), boundary, store, args.scanner_root)
+        server = ControlPlaneHTTPServer(
+            (args.host, args.port), boundary, store, args.scanner_root, args.agent_id
+        )
         print(json.dumps({"listening": f"http://{args.host}:{args.port}"}), flush=True)
         try:
             server.serve_forever()

@@ -18,7 +18,7 @@ interception, multi-node replication, or tamper-proof storage. See
 ## Quick start
 
 ```bash
-uv run --with 'pytest>=8,<9' pytest
+uv run --locked pytest
 python -m controlplane scan tests/fixtures/unsafe --json
 python -m controlplane graph examples/graph.json --json
 python -m controlplane authorize --policy examples/policy.json --request request.json
@@ -39,6 +39,43 @@ typed tool request ──> default-deny PDP ──> capability/replay/rate/timeo
 The implementation is organized around `models.py`, `scanner.py`, `graph.py`,
 `policy.py`, `store.py`, and `enforcement.py`. `mcp.py` supplies a small
 JSON-RPC gateway and `api.py` exposes local inspection routes.
+
+## Working commands
+
+```bash
+# Deterministic configuration scan and graph analysis
+python -m controlplane scan tests/fixtures/unsafe --json
+python -m controlplane graph examples/graph.json --json
+
+# Policy decision or actual bounded local execution
+python -m controlplane authorize --policy examples/policy.json --request request.json
+python -m controlplane enforce --policy examples/policy.json --request request.json --db ascp.sqlite3
+
+# Local API or MCP stdio gateway
+python -m controlplane serve --policy examples/policy.json --db ascp.sqlite3 --agent-id researcher
+python -m controlplane mcp --policy examples/policy.json --db ascp.sqlite3 --agent-id researcher
+
+# Evidence-producing validation
+PYTHONPATH=src python3 evaluations/run_evaluation.py
+PYTHONPATH=src python3 benchmarks/run_benchmarks.py
+```
+
+The HTTP and MCP adapters require a configured transport identity; a request's
+`agent_id` must match that identity before authorization runs. Run one adapter
+per authenticated local agent, or place an authenticated multi-agent proxy in
+front of the control plane. The HTTP API exposes `/health`, `/agents`, `/policies`,
+`/audit`, `/audit/verify`, `/scan`, `/authorize`, and `/tool-call`. It binds to
+loopback by default and is intended for local inspection.
+
+## Evidence snapshot
+
+The reproducible artifacts under `reports/` record the current run on Python
+3.15.3, arm64 macOS: static analysis on the labeled development/held-out
+fixtures, adversarial prevention outcomes, configuration scanning throughput,
+authorization latency percentiles, concurrent enforcement, SQLite audit writes,
+and peak traced memory. These are host-specific synthetic measurements; see
+[`docs/CLAIM_LEDGER.md`](docs/CLAIM_LEDGER.md) and the methodology documents
+before interpreting them.
 
 ## References and differentiation
 

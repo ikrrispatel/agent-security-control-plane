@@ -67,6 +67,16 @@ class _Handler(BaseHTTPRequestHandler):
         except (ValueError, json.JSONDecodeError) as exc:
             self._json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
             return
+        bound_agent_id = self.server.bound_agent_id  # type: ignore[attr-defined]
+        if request.agent_id != bound_agent_id:
+            self._json(
+                HTTPStatus.FORBIDDEN,
+                {
+                    "error": "agent identity does not match the bound transport identity",
+                    "bound_agent_id": bound_agent_id,
+                },
+            )
+            return
         boundary: EnforcementBoundary = self.server.boundary  # type: ignore[attr-defined]
         if route == "/authorize":
             self._json(HTTPStatus.OK, boundary.engine.authorize(request).to_dict())
@@ -85,8 +95,12 @@ class ControlPlaneHTTPServer(ThreadingHTTPServer):
         boundary: EnforcementBoundary,
         store: AuditStore,
         scanner_root: str = ".",
+        bound_agent_id: str = "",
     ) -> None:
+        if not bound_agent_id:
+            raise ValueError("bound_agent_id is required for the HTTP adapter")
         super().__init__(address, _Handler)
         self.boundary = boundary
         self.store = store
         self.scanner_root = scanner_root
+        self.bound_agent_id = bound_agent_id
