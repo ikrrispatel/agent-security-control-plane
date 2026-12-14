@@ -1,6 +1,6 @@
 # Project status
 
-Phase: core implementation — enforcement boundary complete
+Phase: evaluation integration
 Updated: 2026-12-14
 
 ## Completed
@@ -26,6 +26,8 @@ Updated: 2026-12-14
 - Implemented the pre-execution boundary with provider allowlisting, rate
   limiting, bounded output, capability consumption, timeout containment, and
   explicit provenance for untrusted tool results.
+- Added the local HTTP API, CLI commands, and MCP JSON-RPC stdio gateway over
+  the same live policy/store/enforcement objects.
 
 ## Validation
 
@@ -36,15 +38,15 @@ Updated: 2026-12-14
 - Git author and authenticated GitHub identity — match (`ikrrispatel`,
   `ikrrispatel@gmail.com`).
 - `ruff format src tests && ruff check src tests` — pass.
-- `uv run --with 'pytest>=8,<9' pytest` — 25 passed.
-- Focused graph/policy tests are included in the same 25-test pass.
+- `uv run --with 'pytest>=8,<9' pytest` — 26 passed.
+- `ruff format src tests && ruff check src tests` — pass after API/MCP/CLI work.
 
 ## Open
 
-- Implement milestones M8–M13.
+- Implement milestones M9–M13.
 - Run focused validation after each meaningful change and update this ledger.
 - Run final quality, security, benchmark, review, release, and publication
   checks before any GitHub mutation.
 
-Next action: implement the domain models and deterministic scanner.
+Next action: run adversarial development and held-out evaluation.
 

@@ -1,0 +1,39 @@
+from __future__ import annotations
+
+from controlplane.enforcement import EnforcementBoundary, LocalToolProvider
+from controlplane.mcp import MCPGateway
+from controlplane.store import AuditStore
+
+
+def test_mcp_initialize_and_tools_list(engine, tmp_path) -> None:
+    store = AuditStore(tmp_path / "mcp.sqlite3")
+    boundary = EnforcementBoundary(engine, store, {"echo": LocalToolProvider(tmp_path)})
+    gateway = MCPGateway(boundary)
+    assert (
+        gateway.handle({"jsonrpc": "2.0", "id": 1, "method": "initialize"})["result"]["serverInfo"][
+            "name"
+        ]
+        == "ascp"
+    )
+    tools = gateway.handle({"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
+    assert tools["result"]["tools"][0]["name"] == "echo"
+
+
+def test_mcp_tool_call_returns_auth_metadata(engine, tmp_path) -> None:
+    store = AuditStore(tmp_path / "mcp.sqlite3")
+    boundary = EnforcementBoundary(engine, store, {"echo": LocalToolProvider(tmp_path)})
+    response = MCPGateway(boundary).handle(
+        {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "method": "tools/call",
+            "params": {
+                "agent_id": "researcher",
+                "name": "echo",
+                "nonce": "nonce-0060",
+                "arguments": {"message": "hi"},
+            },
+        }
+    )
+    assert response["result"]["isError"] is False
+    assert response["result"]["_meta"]["authorization"]["decision"] == "allow"

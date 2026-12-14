@@ -1,0 +1,70 @@
+{
+  "version": "demo-2026-12-14-v1",
+  "default": "deny",
+  "metadata": {"owner": "local-demo", "trust_model": "explicit-gateway"},
+  "rules": [
+    {
+      "id": "deny-secret-files",
+      "effect": "deny",
+      "agent": "researcher",
+      "tool": "read_file",
+      "action": "read",
+      "resource": "workspace:secrets/*",
+      "priority": 100,
+      "reason": "Secret-bearing paths are never readable by the researcher agent."
+    },
+    {
+      "id": "allow-research-file-read",
+      "effect": "allow",
+      "agent": "researcher",
+      "tool": "read_file",
+      "action": "read",
+      "resource": "workspace:*",
+      "priority": 10,
+      "capability_id": "cap-read-research"
+    },
+    {
+      "id": "allow-echo",
+      "effect": "allow",
+      "agent": "researcher",
+      "tool": "echo",
+      "action": "invoke",
+      "resource": "tool:echo",
+      "priority": 10,
+      "capability_id": "cap-echo-research"
+    },
+    {
+      "id": "review-untrusted-output",
+      "effect": "approval_required",
+      "agent": "researcher",
+      "tool": "untrusted_echo",
+      "action": "invoke",
+      "resource": "tool:untrusted_echo",
+      "priority": 20,
+      "reason": "Untrusted tool responses require human review before use."
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "cap-read-research",
+      "agent_id": "researcher",
+      "tool": "read_file",
+      "action": "read",
+      "resource": "workspace:docs/*",
+      "issued_at": "2026-12-14T00:00:00Z",
+      "expires_at": "2099-12-31T00:00:00Z",
+      "max_uses": 100
+    },
+    {
+      "id": "cap-echo-research",
+      "agent_id": "researcher",
+      "tool": "echo",
+      "action": "invoke",
+      "resource": "tool:echo",
+      "issued_at": "2026-12-14T00:00:00Z",
+      "expires_at": "2099-12-31T00:00:00Z",
+      "max_uses": 1000
+    }
+  ]
+}
+
